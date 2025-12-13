@@ -1,73 +1,67 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ProductService.Data;
-using ProductService.Models;
+using ProductService.DTOs;
+using ProductService.Services;
 
 namespace ProductService.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/products")]
     public class ProductsController : ControllerBase
     {
-        private readonly ApplicationDbContext _db;
+        private readonly ProductServiceLogic _service;
 
-        public ProductsController(ApplicationDbContext db)
+        public ProductsController(ProductServiceLogic service)
         {
-            _db=db;
+            _service = service;
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize=20)
+        public async Task<IActionResult> GetAll(
+            [FromQuery] string? name,
+            [FromQuery] string? category,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 10)
         {
-            var items = await _db.Products
-            .Skip((page-1)*pageSize)
-            .Take(pageSize)
-            .ToListAsync();
-            return Ok(items);
+            var (data, total) = await _service.GetAll(name, category, page, pageSize);
+
+            return Ok(new
+            {
+                data,
+                page,
+                pageSize,
+                total
+            });
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(int id)
         {
-            var item = await _db.Products.FindAsync(id);
-            if(item == null) return NotFound();
+            var item = await _service.GetById(id);
+            if (item == null) return NotFound();
             return Ok(item);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(Product p)
-        {
-            _db.Products.Add(p);
-            await _db.SaveChangesAsync();
-            return CreatedAtAction(nameof(Get), new {id = p.Id}, p);
+        public async Task<IActionResult> Create(ProductCreateUpdateDto dto
+ )        {
+            var result = await _service.Create(dto);
+            return CreatedAtAction(nameof(Get), new { id = result.Id }, result);
         }
 
-        [HttpPut("{id}")]  
-        public async Task<IActionResult> Update(int id, Product p)
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, ProductCreateUpdateDto dto)
         {
-            if(id != p.Id) return BadRequest();
-            var exist = await _db.Products.FindAsync(id);
-            if(exist == null) return NotFound();
-            exist.Name = p.Name;
-            exist.Description = p.Description;
-            exist.Category = p.Category;
-            exist.ImageUrl = p.ImageUrl;
-            exist.Price = p.Price;
-            exist.Stock = p.Stock;
-            exist.UpdatedAt = DateTime.UtcNow;
-
-            await _db.SaveChangesAsync();
-            return Ok(exist);
+            var ok = await _service.Update(id, dto);
+            if (!ok) return NotFound();
+            return NoContent();
         }
 
-        [HttpDelete("{id}")] 
+        [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var exists = await _db.Products.FindAsync(id);
-            if(exists == null) return NotFound();
-            _db.Products.Remove(exists);
-            await _db.SaveChangesAsync();
+            var ok = await _service.Delete(id);
+            if (!ok) return NotFound();
             return NoContent();
-        }     
+        }
     }
 }

@@ -1,24 +1,25 @@
 using Microsoft.EntityFrameworkCore;
 using ProductService.Data;
+using ProductService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// DbContext
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
 );
 
-// CORS - permitir a React dev (ajusta origen en producción)
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowLocalDev", policy =>
         policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
 });
+
+builder.Services.AddScoped<ProductServiceLogic>();
+
 
 var app = builder.Build();
 
