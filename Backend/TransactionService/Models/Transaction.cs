@@ -11,7 +11,6 @@ namespace TransactionService.Models
 
         [Required]
         public string TransactionType { get; set; } = null!; 
-        // "Purchase" o "Sale"
 
         public int ProductId { get; set; }
 

@@ -16,22 +16,25 @@ namespace ProductService.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll(
-            [FromQuery] string? name,
-            [FromQuery] string? category,
-            [FromQuery] int page = 1,
-            [FromQuery] int pageSize = 10)
-        {
-            var (data, total) = await _service.GetAll(name, category, page, pageSize);
+public async Task<IActionResult> GetAll(
+    [FromQuery] string? name,
+    [FromQuery] string? category,
+    [FromQuery] int page = 1,
+    [FromQuery] int pageSize = 10)
+{
+    var (data, total) = await _service.GetAll(name, category, page, pageSize);
 
-            return Ok(new
-            {
-                data,
-                page,
-                pageSize,
-                total
-            });
-        }
+    var totalPages = (int)Math.Ceiling((double)total / pageSize);
+
+    return Ok(new
+    {
+        data,
+        page,
+        pageSize,
+        total,
+        totalPages
+    });
+}
 
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(int id)

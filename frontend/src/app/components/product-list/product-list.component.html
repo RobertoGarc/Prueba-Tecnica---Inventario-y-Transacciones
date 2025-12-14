@@ -1,0 +1,75 @@
+<h2>Crear producto</h2>
+
+<label>
+  Nombre:
+  <input [(ngModel)]="newProduct.name">
+</label>
+
+<label>
+  Precio:
+  <input type="number" [(ngModel)]="newProduct.price">
+</label>
+
+<label>
+  Stock:
+  <input type="number" [(ngModel)]="newProduct.stock">
+</label>
+
+<button (click)="create()">Crear</button>
+
+<hr>
+
+<h2>Productos</h2>
+
+<table border="1" cellpadding="6">
+  <tr>
+    <th>Nombre</th>
+    <th>Precio</th>
+    <th>Stock</th>
+    <th>Acciones</th>
+  </tr>
+
+  <tr *ngFor="let p of products">
+    <td>{{ p.name }}</td>
+    <td>{{ p.price }}</td>
+    <td>{{ p.stock }}</td>
+    <td>
+      <button (click)="edit(p)">Editar</button>
+      <button (click)="remove(p.id)">Eliminar</button>
+    </td>
+  </tr>
+</table>
+
+<button (click)="prev()" [disabled]="page === 1">
+  ⬅ Anterior
+</button>
+
+<span> Página {{ page }} de {{ totalPages }} </span>
+
+<button (click)="next()" [disabled]="page === totalPages">
+  Siguiente ➡
+</button>
+<hr>
+
+<div *ngIf="editing && model">
+  <h3>Editar producto</h3>
+
+  <label>
+    Nombre:
+    <input [(ngModel)]="model.name">
+  </label>
+
+  <label>
+    Precio:
+    <input type="number" [(ngModel)]="model.price">
+  </label>
+
+  <label>
+    Stock:
+    <input type="number" [(ngModel)]="model.stock">
+  </label>
+
+  <br>
+  <button (click)="save()">Guardar</button>
+  <button (click)="cancel()">Cancelar</button>
+</div>
